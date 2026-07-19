@@ -1,0 +1,66 @@
+[tool.poetry]
+name = "bliky-backend"
+version = "0.1.0"
+description = "Backend API for bliky"
+authors = ["bliky"]
+readme = "README.md"
+
+[tool.poetry.dependencies]
+python = "^3.11"
+fastapi = "^0.139.0"
+granian = {extras = ["reload"], version = "^2.7.9"}
+sqlalchemy = {extras = ["asyncio"], version = "^2.0.51"}
+asyncpg = "^0.31.0"
+alembic = "^1.18.5"
+pydantic = {extras = ["email"], version = "^2.13.4"}
+pydantic-settings = "^2.14.2"
+taskiq = "^0.12.4"
+taskiq-redis = "^1.2.3"
+redis = "^8.0.1"
+prometheus-fastapi-instrumentator = "^8.0.2"
+pwdlib = {extras = ["argon2"], version = "^0.3.0"}
+pyjwt = "^2.13.0"
+python-multipart = "^0.0.32"
+slowapi = "^0.1.10"
+
+[tool.poetry.group.dev.dependencies]
+pre-commit = "^4.6.0"
+
+[tool.poetry.group.lint.dependencies]
+ruff = "^0.15.21"
+mypy = "^2.2.0"
+
+[tool.poetry.group.test.dependencies]
+pytest = "^9.1.1"
+pytest-asyncio = "^1.4.0"
+locust = "^2.45.0"
+httpx = "^0.28.1"
+fakeredis = "^2.36.2"
+
+[build-system]
+requires = ["poetry-core"]
+build-backend = "poetry.core.masonry.api"
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+extend-exclude = ["alembic"]
+
+[tool.ruff.lint]
+select = [
+    "E",  # pycodestyle errors
+    "W",  # pycodestyle warnings
+    "F",  # pyflakes
+    "I",  # isort
+    "C90",# mccabe
+    "B",  # flake8-bugbear
+    "UP"  # pyupgrade
+]
+ignore = []
+
+[tool.mypy]
+python_version = "3.11"
+strict = true
+ignore_missing_imports = true
+exclude = ["alembic"]
+explicit_package_bases = true
