@@ -5,6 +5,8 @@ from fastapi.routing import APIRoute
 
 from app.modules.authentication.dependencies import get_current_user
 from app.modules.authentication.exceptions import InvalidTokenError, TokenExpiredError
+from app.modules.authorization.dependencies import RequirePermissions
+from app.modules.authorization.exceptions import InsufficientPermissionsError
 from app.modules.users.exceptions import UserInactiveError, UserNotFoundError
 from app.shared.decorators import ErrorResponseSchema
 
@@ -29,6 +31,25 @@ class OpenAPIAwareRoute(APIRoute):
         openapi_extra = getattr(self.endpoint, "openapi_extra", {})
         if "responses" in openapi_extra:
             self.responses.update(openapi_extra["responses"])
+
+        if any(
+            isinstance(dep.call, RequirePermissions) for dep in self.dependant.dependencies
+        ):
+            exc_instance = InsufficientPermissionsError()
+            status = exc_instance.status_code
+
+            if status not in self.responses:
+                self.responses[status] = {
+                    "description": "Permission and Authorization errors",
+                    "model": ErrorResponseSchema,
+                    "content": {"application/json": {"examples": {}}},
+                }
+
+            examples = self.responses[status]["content"]["application/json"]["examples"]
+            examples["InsufficientPermissionsError"] = {
+                "summary": exc_instance.message,
+                "value": {"error": exc_instance.message},
+            }
 
         if has_dependency(self.dependant, get_current_user):
             auth_exceptions = [
